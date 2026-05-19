@@ -29,18 +29,18 @@ def _course_context(course: dict) -> str:
     to use as context in every AI prompt.
     """
     outcomes = "\n".join(
-        f"  - {o['text']}" for o in course.get("outcomes", [])
+        f"  - {o.get('text', '')}" for o in (course.get("outcomes") or [])
     )
     requirements = "\n".join(
-        f"  - {r['text']}" for r in course.get("requirements", [])
+        f"  - {r.get('text', '')}" for r in (course.get("requirements") or [])
     )
     sections_text = ""
-    for section in course.get("sections", []):
+    for section in (course.get("sections") or []):
         lectures = "\n".join(
-            f"    • Lecture {l['order']}: {l['name']}"
-            for l in section.get("lectures", [])
+            f"    • Lecture {l.get('order', '')}: {l.get('name', '')}"
+            for l in (section.get("lectures") or [])
         )
-        sections_text += f"\n  Section: {section['name']}\n{lectures}"
+        sections_text += f"\n  Section: {section.get('name', '')}\n{lectures}"
 
     price = course.get('price', 'N/A')
     discount_price = course.get('discount_price', '')

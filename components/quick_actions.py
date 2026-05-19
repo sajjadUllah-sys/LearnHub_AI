@@ -77,7 +77,7 @@ def _run_action(key: str, course: dict) -> None:
             return
 
         lecture_options = {
-            f"[{l['section_name']}] {l['name']}": l for l in lectures
+            f"[{l.get('section_name', '')}] {l.get('name', '')}": l for l in lectures
         }
 
         with st.form("lesson_draft_form"):
@@ -91,26 +91,26 @@ def _run_action(key: str, course: dict) -> None:
 
         if submitted:
             selected_lecture = lecture_options[selected_label]
-            with st.spinner(f"Drafting lesson for '{selected_lecture['name']}'…"):
+            with st.spinner(f"Drafting lesson for '{selected_lecture.get('name', '')}'…"):
                 try:
                     result = generate_lesson_draft(
                         course=course,
-                        lecture_name=selected_lecture["name"],
+                        lecture_name=selected_lecture.get("name", ""),
                         lecture_notes=selected_lecture.get("lecture_notes", ""),
                     )
                     st.session_state.last_action_result = result
                     st.session_state.last_action_label = (
-                        f"Lesson Draft: {selected_lecture['name']}"
+                        f"Lesson Draft: {selected_lecture.get('name', '')}"
                     )
                 except Exception as e:
                     st.error(str(e))
 
     # ── Create Quiz Questions ───────────────────────────────────────────────
     elif key == "quiz_questions":
-        sections = course.get("sections", [])
-        topics = [s["name"] for s in sections]
+        sections = course.get("sections") or []
+        topics = [s.get("name", "") for s in sections]
         # Also add course-level outcomes as topic options
-        outcomes = [o["text"] for o in course.get("outcomes", [])]
+        outcomes = [o.get("text", "") for o in (course.get("outcomes") or [])]
         all_topics = topics + outcomes
 
         with st.form("quiz_form"):
@@ -172,8 +172,8 @@ def _run_action(key: str, course: dict) -> None:
 
     # ── Learning Objectives ─────────────────────────────────────────────────
     elif key == "learning_objectives":
-        sections = course.get("sections", [])
-        section_options = ["Entire Course"] + [s["name"] for s in sections]
+        sections = course.get("sections") or []
+        section_options = ["Entire Course"] + [s.get("name", "") for s in sections]
 
         with st.form("objectives_form"):
             scope = st.selectbox(

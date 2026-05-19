@@ -14,7 +14,7 @@ def render_chat_panel(course: dict) -> None:
         course: The currently selected course dict.
     """
     st.markdown("### 💬 Chat with AI Assistant")
-    st.caption(f"Talking about: **{course.get('title', 'N/A')}**")
+    st.caption(f"Talking about: **{course.get('title') or 'N/A'}**")
 
     # ── Conversation history display ────────────────────────────────────────
     chat_container = st.container(height=420, border=False)

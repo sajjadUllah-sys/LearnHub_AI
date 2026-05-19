@@ -7,11 +7,11 @@ import requests
 from typing import Optional
 from dotenv import load_dotenv
 
-from dummy_data.courses import DUMMY_COURSES
+# from dummy_data.courses import DUMMY_COURSES
 
 load_dotenv()
 
-DJANGO_API_BASE_URL = os.getenv("DJANGO_API_BASE_URL", "http://127.0.0.1:8002")
+DJANGO_API_BASE_URL = os.getenv("DJANGO_API_BASE_URL", "https://rs0hfx59-8001.asse.devtunnels.ms")
 DJANGO_API_COURSE_ENDPOINT = os.getenv("DJANGO_API_COURSE_ENDPOINT", "/api/courses")
 DJANGO_API_AUTH_TOKEN = os.getenv("DJANGO_API_AUTH_TOKEN", "")
 
@@ -22,7 +22,7 @@ def _build_headers() -> dict:
     """Build request headers, including auth token if configured."""
     headers = {"Content-Type": "application/json", "Accept": "application/json"}
     if DJANGO_API_AUTH_TOKEN:
-        headers["Authorization"] = f"Token {DJANGO_API_AUTH_TOKEN}"
+        headers["Authorization"] = f"Bearer {DJANGO_API_AUTH_TOKEN}"
     return headers
 
 
@@ -37,19 +37,25 @@ def fetch_all_courses(use_dummy: bool = False) -> tuple[list[dict], str | None]:
         Tuple of (courses_list, error_message).
         error_message is None on success.
     """
-    if use_dummy:
-        return DUMMY_COURSES, None
+    # if use_dummy:
+    #     return DUMMY_COURSES, None
 
-    url = f"{DJANGO_API_BASE_URL}{DJANGO_API_COURSE_ENDPOINT}/"
+    base = DJANGO_API_BASE_URL.rstrip('/')
+    endpoint = DJANGO_API_COURSE_ENDPOINT.strip('/')
+    url = f"{base}/{endpoint}/"
     try:
         response = requests.get(url, headers=_build_headers(), timeout=REQUEST_TIMEOUT)
         response.raise_for_status()
         data = response.json()
+
+        data = response.json()
+        print("API RESPONSE TYPE:", type(data))
+        print("API RESPONSE:", data)
         # Handle both list responses and paginated DRF responses
         if isinstance(data, list):
             return data, None
-        elif isinstance(data, dict) and "results" in data:
-            return data["results"], None
+        elif isinstance(data, dict) and "data" in data:
+            return data["data"], None
         else:
             return [], "Unexpected API response format."
     except requests.exceptions.ConnectionError:
@@ -74,17 +80,22 @@ def fetch_course_by_id(course_id: int, use_dummy: bool = False) -> tuple[Optiona
         Tuple of (course_dict, error_message).
         error_message is None on success.
     """
-    if use_dummy:
-        course = next((c for c in DUMMY_COURSES if c["id"] == course_id), None)
-        if course:
-            return course, None
-        return None, f"No dummy course found with ID {course_id}."
+    # if use_dummy:
+    #     course = next((c for c in DUMMY_COURSES if c["id"] == course_id), None)
+    #     if course:
+    #         return course, None
+    #     return None, f"No dummy course found with ID {course_id}."
 
-    url = f"{DJANGO_API_BASE_URL}{DJANGO_API_COURSE_ENDPOINT}/{course_id}/"
+    base = DJANGO_API_BASE_URL.rstrip('/')
+    endpoint = DJANGO_API_COURSE_ENDPOINT.strip('/')
+    url = f"{base}/{endpoint}/{course_id}/"
     try:
         response = requests.get(url, headers=_build_headers(), timeout=REQUEST_TIMEOUT)
         response.raise_for_status()
-        return response.json(), None
+        data = response.json()
+        if isinstance(data, dict) and "data" in data:
+            return data["data"], None
+        return data, None
     except requests.exceptions.ConnectionError:
         return None, f"Could not connect to Django API at `{url}`."
     except requests.exceptions.Timeout:

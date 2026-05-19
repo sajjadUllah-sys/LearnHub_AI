@@ -14,7 +14,7 @@ def render_sidebar() -> None:
     with st.sidebar:
         st.image(
             "https://via.placeholder.com/280x60/1a1a2e/FFFFFF?text=AI+Teaching+Assistant",
-            use_container_width=True,
+            width="stretch",
         )
         st.markdown("---")
 
@@ -77,9 +77,9 @@ def render_sidebar() -> None:
         st.markdown("---")
         st.markdown("#### 📋 Course Info")
 
-        thumbnail = course.get("advance_info", {}).get("thumbnail")
+        thumbnail = (course.get("advance_info") or {}).get("thumbnail")
         if thumbnail and thumbnail.startswith("http"):
-            st.image(thumbnail, use_container_width=True)
+            st.image(thumbnail, width="stretch")
 
         st.markdown(f"**{course['title']}**")
         st.caption(course.get("subtitle", ""))
@@ -106,7 +106,7 @@ def render_sidebar() -> None:
 
         st.markdown("---")
         st.markdown("**👨‍🏫 Instructor**")
-        instructor = course.get("instructor", {})
+        instructor = course.get("instructor") or {}
         avatar = instructor.get("avatar", "")
         if avatar and avatar.startswith("http"):
             st.image(avatar, width=60)
@@ -115,9 +115,9 @@ def render_sidebar() -> None:
 
         st.markdown("---")
         st.markdown("**🎯 Learning Outcomes**")
-        for outcome in sorted(course.get("outcomes", []), key=lambda x: x["order"]):
-            st.markdown(f"✅ {outcome['text']}")
+        for outcome in sorted(course.get("outcomes") or [], key=lambda x: x.get("order", 0)):
+            st.markdown(f"✅ {outcome.get('text', '')}")
 
         st.markdown("**📌 Requirements**")
-        for req in sorted(course.get("requirements", []), key=lambda x: x["order"]):
-            st.markdown(f"• {req['text']}")
+        for req in sorted(course.get("requirements") or [], key=lambda x: x.get("order", 0)):
+            st.markdown(f"• {req.get('text', '')}")

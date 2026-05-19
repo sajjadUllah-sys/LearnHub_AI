@@ -32,9 +32,9 @@ def get_all_lectures(course: dict) -> list[dict]:
     adding section_name to each lecture for display purposes.
     """
     lectures = []
-    for section in course.get("sections", []):
-        for lecture in section.get("lectures", []):
-            lectures.append({**lecture, "section_name": section["name"]})
+    for section in (course.get("sections") or []):
+        for lecture in (section.get("lectures") or []):
+            lectures.append({**lecture, "section_name": section.get("name", "")})
     return lectures
 
 

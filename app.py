@@ -96,9 +96,9 @@ def main() -> None:
     # Page header
     st.markdown(f"## 🤖 AI Teaching Assistant")
     st.markdown(
-        f"**Course:** {course.get('title', 'N/A')}  |  "
-        f"**Topic:** {course.get('topic', 'N/A')}  |  "
-        f"**Level:** {course.get('level', 'N/A').title()}"
+        f"**Course:** {course.get('title') or 'N/A'}  |  "
+        f"**Topic:** {course.get('topic') or 'N/A'}  |  "
+        f"**Level:** {(course.get('level') or 'N/A').title()}"
     )
     st.markdown("---")
 
